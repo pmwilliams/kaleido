@@ -4,22 +4,34 @@
 }
 
 .Toolbar {
+  display: flex;
   flex: 0;
-  min-height: 50px;
-  max-height: 50px;
-  border: 1px solid white;
-  border-radius: 25px;
-  background-color: rgb(177, 55, 141);
   margin-bottom: 10px;
+  padding: 0 5px;
+  gap: 18px;
 }
 
-.EraserSvg {
+.EraserSvg, .PlusSvg, .MinusSvg {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
   height: 50px;
   width: 50px;
+  border: 1px solid white;
+  border-radius: 25px;
+  background-color: rgb(177, 55, 141);
+}
+
+.EraserSvg {
   background-image: url(../icons/eraser.svg);
+}
+
+.PlusSvg {
+  background-image: url(../icons/plus.svg);
+}
+
+.MinusSvg {
+  background-image: url(../icons/minus.svg);
 }
 
 .button {
@@ -30,6 +42,26 @@
 	font: inherit;
 	cursor: pointer;
 	outline: inherit;
+}
+
+.axes,
+.axesShow {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 0%);
+  font-size: 70dvh;
+  color: rgb(177, 55, 141);
+  text-shadow: 5px 5px 10px black;
+  pointer-events: none;
+}
+
+.axes {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.axesShow {
+  opacity: 1;
 }
 
 @media (orientation: landscape) {

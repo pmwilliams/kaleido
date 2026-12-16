@@ -1,4 +1,5 @@
 import React, { MouseEvent, TouchEvent } from 'react';
+import classNames from 'classnames';
 
 import styles from './MainView.module.css'
 
@@ -6,6 +7,12 @@ type DrawState = {
   isDrawing: boolean
   lastX?: number
   lastY?: number
+}
+
+type Point = {
+  x: number
+  y: number
+  hue: number
 }
 
 const GLOW_WIDTHS = [30, 15, 10, 5, 2]
@@ -32,11 +39,44 @@ const drawGlowLine = (
   }
 }
 
-function MainView() {
-  const canvasRef = React.useRef<HTMLCanvasElement>(null)
+const drawGlowLine2 = (
+  ctx: CanvasRenderingContext2D,
+  points: Point[]
+) => {
+  for (let i = 0; i < GLOW_WIDTHS.length; i++) {
+    ctx.beginPath()
+    ctx.lineWidth = GLOW_WIDTHS[i]
+    drawGlowLinePoints(ctx, points, i === GLOW_WIDTHS.length - 1);
+    ctx.stroke()
+  }
+}
 
+const drawGlowLinePoints = (ctx: CanvasRenderingContext2D, points: Point[], isWhite: boolean) => {
+  if (points.length <= 1) {
+    return
+  }
+
+  ctx.moveTo(points[0].x, points[0].y)
+  
+  for (let i = 1; i < points.length; i++ ) {
+    const point = points[i]
+    if (isWhite) {
+      ctx.strokeStyle = 'rgb(255, 255, 255)'
+    } else {
+      ctx.strokeStyle = `hsla(${point.hue % 360}, 100%, 50%, 0.2)`
+    }
+    ctx.lineTo(point.x, point.y)
+  }
+}
+
+function MainView() {
+  const [axes, setAxes] = React.useState(4)
+  const [showAxes, setShowAxes] = React.useState(false)
+
+  const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const stateRef = React.useRef<DrawState>({ isDrawing: false })
   const hueRef = React.useRef<number>(0)
+  const pointsRef = React.useRef<Point[]>([])
 
   const onClear = () => {
     const canvas = canvasRef.current
@@ -54,15 +94,26 @@ function MainView() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
+  const onDecreaseAxes = () => {
+    setAxes(Math.max(axes - 1, 1))
+    setShowAxes(true)
+  }
+
+  const onIncreaseAxes = () => {
+    setAxes(Math.min(axes + 1, 20))
+    setShowAxes(true)
+  }
+
   const onMouseDown = (event: MouseEvent<HTMLCanvasElement>) => {
-    event.stopPropagation()
     stateRef.current.isDrawing = true
     stateRef.current.lastX = event.clientX
     stateRef.current.lastY = event.clientY
+    
+    pointsRef.current = []
+    addPoint(event.clientX, event.clientY)
   }
 
   const onTouchStart = (event: TouchEvent<HTMLCanvasElement>) => {
-    event.stopPropagation()
     stateRef.current.isDrawing = true
     stateRef.current.lastX = event.touches[0].clientX
     stateRef.current.lastY = event.touches[0].clientY
@@ -74,6 +125,18 @@ function MainView() {
 
   const onTouchMove = (event: TouchEvent<HTMLCanvasElement>) => {
     draw(event.touches[0].clientX, event.touches[0].clientY)
+  }
+
+  const addPoint = (x: number, y: number) => {
+    if (!canvasRef.current)
+    {
+      return
+    }
+
+    const width = canvasRef.current.width / window.devicePixelRatio
+    const height = canvasRef.current.height / window.devicePixelRatio
+
+    pointsRef.current.push({ x: x - width / 2, y: y - height / 2, hue: hueRef.current })
   }
 
   const draw = (x: number, y: number) => {
@@ -91,6 +154,8 @@ function MainView() {
 
     console.log(canvasRef.current.width, canvasRef.current.width / window.devicePixelRatio)
 
+    addPoint(x, y)
+
     const width = canvasRef.current.width / window.devicePixelRatio
     const height = canvasRef.current.height / window.devicePixelRatio
   
@@ -99,29 +164,28 @@ function MainView() {
     const newXAdj = x - width / 2
     const newYAdj = y - height / 2
 
+    // onClear()
+
     ctx.save()
     ctx.translate(width / 2, height / 2)
-    
-    ctx.beginPath()
-    ctx.strokeStyle = 'rgb(255, 255, 255)'
-    ctx.lineWidth = 2
-    ctx.moveTo(0, 0)
-    ctx.lineTo(1, 1)
-    ctx.stroke()
+
+    const points: Point[] = pointsRef.current
 
     drawGlowLine(ctx, hueRef.current, lastXAdj, lastYAdj, newXAdj, newYAdj)
+    //drawGlowLine2(ctx, points)
 
-    for (let i = 1; i < 6; i++)
+    for (let i = 1; i < axes; i++)
     {
       ctx.save()
-      ctx.rotate(((2 * Math.PI) / 6) * i)
+      ctx.rotate(((2 * Math.PI) / axes) * i)
       
       drawGlowLine(ctx, hueRef.current, lastXAdj, lastYAdj, newXAdj, newYAdj)
+      //drawGlowLine2(ctx, points)
 
       ctx.restore()
     }
     
-      ctx.restore()
+    ctx.restore()
 
     state.lastX = x
     state.lastY = y
@@ -172,9 +236,16 @@ function MainView() {
     ctx.lineJoin = 'round'
   }, [])
 
+  React.useEffect(() => {
+    if (!showAxes) {
+      return
+    }
+    const timeout = setTimeout(() => setShowAxes(false), 1000)
+    return () => clearTimeout(timeout)
+  }, [showAxes, axes])
+
   return (
-    <div 
-      className="App">
+    <div className="App">
         <canvas
           ref={canvasRef}
           className={styles.Canvas}
@@ -194,6 +265,23 @@ function MainView() {
               className={styles.EraserSvg}>
             </div>
           </button>
+          <button 
+            className={styles.button}
+            onClick={onDecreaseAxes}>
+            <div 
+              className={styles.MinusSvg}>
+            </div>
+          </button>
+          <button 
+            className={styles.button}
+            onClick={onIncreaseAxes}>
+            <div 
+              className={styles.PlusSvg}>
+            </div>
+          </button>
+        </div>
+        <div className={classNames({ [styles.axes]: !showAxes, [styles.axesShow]: showAxes })}>
+          {axes}
         </div>
     </div>
   )
