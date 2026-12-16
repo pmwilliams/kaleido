@@ -61,6 +61,7 @@
   color: rgb(177, 55, 141);
   text-shadow: 5px 5px 10px black;
   pointer-events: none;
+  mix-blend-mode: difference;
 }
 
 .axes {
