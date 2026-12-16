@@ -72,6 +72,7 @@ const drawGlowLinePoints = (ctx: CanvasRenderingContext2D, points: Point[], isWh
 function MainView() {
   const [axes, setAxes] = React.useState(4)
   const [showAxes, setShowAxes] = React.useState(false)
+  const [mode, setMode] = React.useState<'reflect' | 'rotate'>('reflect')
 
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const stateRef = React.useRef<DrawState>({ isDrawing: false })
@@ -102,6 +103,10 @@ function MainView() {
   const onIncreaseAxes = () => {
     setAxes(Math.min(axes + 1, 20))
     setShowAxes(true)
+  }
+
+  const onChangeMode = () => {
+    setMode(mode === 'reflect' ? 'rotate' : 'reflect')
   }
 
   const onMouseDown = (event: MouseEvent<HTMLCanvasElement>) => {
@@ -171,7 +176,19 @@ function MainView() {
 
     const points: Point[] = pointsRef.current
 
-    drawGlowLine(ctx, hueRef.current, lastXAdj, lastYAdj, newXAdj, newYAdj)
+    switch (mode)
+    {
+      case 'rotate': drawRotations(ctx, lastXAdj, lastYAdj, newXAdj, newYAdj); break
+      case 'reflect': 
+      default: drawReflections(ctx, lastXAdj, lastYAdj, newXAdj, newYAdj);
+    }
+
+    state.lastX = x
+    state.lastY = y
+  }
+
+  const drawRotations = (ctx: CanvasRenderingContext2D, lastX: number, lastY: number, newX: number, newY: number) => {
+    drawGlowLine(ctx, hueRef.current, lastX, lastY, newX, newY)
     //drawGlowLine2(ctx, points)
 
     for (let i = 1; i < axes; i++)
@@ -179,16 +196,35 @@ function MainView() {
       ctx.save()
       ctx.rotate(((2 * Math.PI) / axes) * i)
       
-      drawGlowLine(ctx, hueRef.current, lastXAdj, lastYAdj, newXAdj, newYAdj)
+      drawGlowLine(ctx, hueRef.current, lastX, lastY, newX, newY)
       //drawGlowLine2(ctx, points)
 
       ctx.restore()
     }
     
     ctx.restore()
+  }
 
-    state.lastX = x
-    state.lastY = y
+  const drawReflections = (ctx: CanvasRenderingContext2D, lastX: number, lastY: number, newX: number, newY: number) => {
+    const iterations = axes % 2 === 0 ? axes : axes + 1
+    const angle = 2 * Math.PI / iterations
+
+    for (let i = 0; i < iterations; i++)
+    {
+      ctx.save()
+      ctx.rotate(angle * i)
+      
+      drawGlowLine(ctx, hueRef.current, lastX, lastY, newX, newY)
+      
+      ctx.scale(-1, 1)
+      
+      drawGlowLine(ctx, hueRef.current, lastX, lastY, newX, newY)
+      //drawGlowLine2(ctx, points)
+
+      ctx.restore()
+    }
+    
+    ctx.restore()
   }
 
   const onMouseUp = (event: MouseEvent<HTMLCanvasElement>) => {
@@ -260,9 +296,12 @@ function MainView() {
           className={styles.Toolbar}>
           <button 
             className={styles.button}
-            onClick={onClear}>
+            onClick={onChangeMode}>
             <div 
-              className={styles.EraserSvg}>
+              className={classNames({ 
+                [styles.ReflectSvg]: mode === 'reflect', 
+                [styles.RotateSvg]: mode === 'rotate' })}
+            >
             </div>
           </button>
           <button 
@@ -277,6 +316,13 @@ function MainView() {
             onClick={onIncreaseAxes}>
             <div 
               className={styles.PlusSvg}>
+            </div>
+          </button>
+          <button 
+            className={styles.button}
+            onClick={onClear}>
+            <div 
+              className={styles.EraserSvg}>
             </div>
           </button>
         </div>

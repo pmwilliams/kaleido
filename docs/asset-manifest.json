@@ -1,18 +1,20 @@
 {
   "files": {
-    "main.css": "/kaleido/static/css/main.2f5b0e83.css",
-    "main.js": "/kaleido/static/js/main.0c5d8f78.js",
+    "main.css": "/kaleido/static/css/main.9d88637f.css",
+    "main.js": "/kaleido/static/js/main.128536a9.js",
     "static/js/453.99944efe.chunk.js": "/kaleido/static/js/453.99944efe.chunk.js",
     "static/media/eraser.svg": "/kaleido/static/media/eraser.5baf7ea2174383c4e35c.svg",
     "index.html": "/kaleido/index.html",
+    "static/media/reflect.svg": "/kaleido/static/media/reflect.d4c0fee40a62f416d851.svg",
+    "static/media/rotate.svg": "/kaleido/static/media/rotate.f8423654cde65e475db3.svg",
     "static/media/plus.svg": "/kaleido/static/media/plus.4b9aa848674bd33c9495.svg",
     "static/media/minus.svg": "/kaleido/static/media/minus.7159c881c5f1103cab1a.svg",
-    "main.2f5b0e83.css.map": "/kaleido/static/css/main.2f5b0e83.css.map",
-    "main.0c5d8f78.js.map": "/kaleido/static/js/main.0c5d8f78.js.map",
+    "main.9d88637f.css.map": "/kaleido/static/css/main.9d88637f.css.map",
+    "main.128536a9.js.map": "/kaleido/static/js/main.128536a9.js.map",
     "453.99944efe.chunk.js.map": "/kaleido/static/js/453.99944efe.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.2f5b0e83.css",
-    "static/js/main.0c5d8f78.js"
+    "static/css/main.9d88637f.css",
+    "static/js/main.128536a9.js"
   ]
 }

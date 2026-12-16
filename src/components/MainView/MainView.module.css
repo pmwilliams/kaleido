@@ -11,7 +11,7 @@
   gap: 18px;
 }
 
-.EraserSvg, .PlusSvg, .MinusSvg {
+.EraserSvg, .PlusSvg, .MinusSvg, .RotateSvg, .ReflectSvg {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
@@ -34,6 +34,14 @@
   background-image: url(../icons/minus.svg);
 }
 
+.RotateSvg {
+  background-image: url(../icons/rotate.svg);
+}
+
+.ReflectSvg {
+  background-image: url(../icons/reflect.svg);
+}
+
 .button {
   background: none;
 	color: inherit;
@@ -48,8 +56,8 @@
 .axesShow {
   position: absolute;
   left: 50%;
-  transform: translate(-50%, 0%);
-  font-size: 70dvh;
+  top: calc(50% - 50px);
+  transform: translate(-50%, -50%);
   color: rgb(177, 55, 141);
   text-shadow: 5px 5px 10px black;
   pointer-events: none;
@@ -57,11 +65,13 @@
 
 .axes {
   opacity: 0;
-  transition: opacity 0.5s;
+  font-size: 50dvh;
+  transition: opacity 0.3s;
 }
 
 .axesShow {
   opacity: 1;
+  font-size: 50dvh;
 }
 
 @media (orientation: landscape) {
