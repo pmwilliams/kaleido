@@ -93,6 +93,24 @@ function MainView() {
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawBackground()
+  }
+
+  const drawBackground = () => {
+    const canvas = canvasRef.current
+
+    if (!canvas) {
+      return
+    }
+
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+      return
+    }
+
+    ctx.fillStyle = '#000000'
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
   const onDecreaseAxes = () => {
@@ -205,7 +223,7 @@ function MainView() {
     ctx.restore()
   }
 
-  const drawReflections = (ctx: CanvasRenderingContext2D, lastX: number, lastY: number, newX: number, newY: number) => {
+  const drawReflections = (ctx: CanvasRenderingContext2D, lastX: number, lastY: number, newX: number, newY: number) => {    
     const iterations = axes % 2 === 0 ? axes : axes + 1
     const angle = 2 * Math.PI / iterations
 
@@ -239,6 +257,25 @@ function MainView() {
     stateRef.current.lastY = undefined
   }
 
+  const download = () => {
+    if (!canvasRef.current)
+    {
+      return
+    }
+
+    var link = document.createElement("a");
+    link.download = "image.png";
+
+    canvasRef.current.toBlob(function(blob){
+      if (!blob) {
+        return
+      }
+      link.href = URL.createObjectURL(blob);
+      console.log(blob);
+      link.click();
+    },'image/png');
+  }
+
   const tick = React.useCallback(() => {
     hueRef.current = (hueRef.current + 0.3) % 360
     requestAnimationFrame(tick)
@@ -270,6 +307,8 @@ function MainView() {
     ctx.scale(dpr, dpr)
     ctx.lineCap = 'butt'
     ctx.lineJoin = 'round'
+
+    drawBackground()
   }, [])
 
   React.useEffect(() => {
@@ -323,6 +362,13 @@ function MainView() {
             onClick={onClear}>
             <div 
               className={styles.EraserSvg}>
+            </div>
+          </button>
+          <button 
+            className={styles.button}
+            onClick={download}>
+            <div 
+              className={styles.DownloadSvg}>
             </div>
           </button>
         </div>

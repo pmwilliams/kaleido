@@ -11,12 +11,14 @@
   gap: 18px;
 }
 
-.EraserSvg, .PlusSvg, .MinusSvg, .RotateSvg, .ReflectSvg {
+.EraserSvg, .PlusSvg, .MinusSvg, .RotateSvg, .ReflectSvg, .DownloadSvg {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
-  height: 50px;
-  width: 50px;
+  max-height: 40px;
+  max-width: 40px;
+  min-height: 40px;
+  min-width: 40px;
   border: 1px solid white;
   border-radius: 25px;
   background-color: rgb(177, 55, 141);
@@ -40,6 +42,10 @@
 
 .ReflectSvg {
   background-image: url(../icons/reflect.svg);
+}
+
+.DownloadSvg {
+  background-image: url(../icons/download.svg);
 }
 
 .button {
